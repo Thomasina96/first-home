@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>태양계 탐구 — COSMOS LAB</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+  <div class="nebula-glow"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-orbit"></div>
+        <div class="brand-text">
+          <strong>COSMOS LAB</strong>
+          <span>우주과학 탐구 아카이브</span>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="태양계 행성 전환 네비게이션">
+        <a href="index.html">홈</a>
+        <div class="nav-switch-group" role="tablist" aria-label="행성 분류 전환">
+          <button
+            type="button"
+            class="nav-switch-btn active"
+            role="tab"
+            aria-selected="true"
+            data-group-switch="terrestrial"
+          >
+            지구형 행성
+          </button>
+          <button
+            type="button"
+            class="nav-switch-btn"
+            role="tab"
+            aria-selected="false"
+            data-group-switch="jovian"
+          >
+            목성형 행성
+          </button>
+        </div>
+        <a href="solar-3d.html">태양계 3D</a>
+        <a href="index.html#stars-galaxies">별과 은하</a>
+        <a href="index.html#black-hole">블랙홀</a>
+        <a href="index.html#exploration">우주 탐사</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 사이드바 제거: 단일 중앙 컨테이너 + 2, 2 / 1 레이아웃 -->
+  <div class="layout-single">
+    <main class="main-content">
+      <div class="page-intro">
+        <div>
+          <div class="hero-badge" id="groupBadge">TERRESTRIAL PLANETS</div>
+          <h1 id="groupTitle"><span class="highlight">지구형 행성</span> (내행성 4)</h1>
+          <p id="groupSubtitle">
+            태양 가까이에서 공전하며 단단한 암석 지각과 높은 평균 밀도를 가진 4개의 행성입니다.
+          </p>
+        </div>
+      </div>
+
+      <section class="grid-2-2-1" id="solarGrid" aria-label="행성 2, 2, 1 레이아웃">
+        <!-- JS로 [2열] + [2열] + [1열 풀와이드] 렌더링 -->
+      </section>
+    </main>
+  </div>
+
+  <!-- 행성 클릭 시 나타나는 중앙 슬라이드형 문제 팝업 -->
+  <div
+    class="quiz-modal-backdrop"
+    id="quizModalBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="quizModalTitle"
+  >
+    <div class="quiz-modal quiz-modal--slider">
+      <div class="quiz-modal-header">
+        <div class="sidebar-title">
+          <h2 id="quizModalTitle">태양계 문제 카드</h2>
+          <p id="quizModalDesc">수성에서 열린 태양계 핵심 퀴즈를 풀어 보세요</p>
+        </div>
+        <div class="quiz-modal-header-right">
+          <div class="score-pill" id="scorePill">0 / 5</div>
+          <button type="button" class="modal-close-btn" id="closeModalBtn" aria-label="팝업 닫기">
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <div class="quiz-modal-body quiz-modal-body--slider">
+        <div class="quiz-controls">
+          <span class="quiz-progress-text" id="progressText">문제 1 / 5</span>
+          <div class="quiz-control-actions">
+            <label class="csv-upload-label" title="수정한 questions.csv 파일을 바로 불러옵니다">
+              CSV 불러오기
+              <input type="file" accept=".csv" class="csv-file-input" id="csvFileInput" />
+            </label>
+            <button type="button" class="reset-btn" id="resetQuizBtn">다시 풀기</button>
+          </div>
+        </div>
+
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="quizProgressFill"></div>
+        </div>
+
+        <div class="quiz-slider-viewport">
+          <div class="quiz-slider-track" id="quizSliderTrack">
+            <!-- JS로 한 문제씩 슬라이드 렌더링 -->
+          </div>
+        </div>
+
+        <div class="quiz-slider-footer">
+          <button type="button" class="slide-nav-btn" id="prevSlideBtn">&larr; 이전</button>
+          <div class="quiz-dots" id="quizDots" aria-label="문제 이동 점"></div>
+          <button type="button" class="slide-nav-btn slide-nav-btn--primary" id="nextSlideBtn">
+            다음 문제 &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2026 COSMOS LAB · 태양계 탐구 페이지
+  </footer>
+
+  <script src="quiz-loader.js"></script>
+  <script src="sfx.js"></script>
+  <script>
+    // 1. 배경 별빛 캔버스 애니메이션
+    (function initStarfield() {
+      const canvas = document.getElementById("starfield");
+      const ctx = canvas.getContext("2d");
+      let stars = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(180, Math.floor((canvas.width * canvas.height) / 9000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.4 + 0.3,
+          alpha: Math.random() * 0.75 + 0.15,
+          speed: (Math.random() * 0.012 + 0.003) * (Math.random() < 0.5 ? 1 : -1)
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const s of stars) {
+          s.alpha += s.speed;
+          if (s.alpha <= 0.12 || s.alpha >= 0.95) s.speed *= -1;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      draw();
+    })();
+
+    // 2. 지구형 행성 / 목성형 행성 데이터 (2, 2 / 1 레이아웃)
+    const planetGroups = {
+      terrestrial: {
+        badge: "TERRESTRIAL PLANETS",
+        titleHtml: '<span class="highlight">지구형 행성</span> (내행성 4)',
+        subtitle: "태양 가까이에서 공전하며 단단한 암석 지각과 높은 평균 밀도를 가진 4개의 행성입니다. 수성이나 금성을 클릭하면 중앙 문제 팝업이 열립니다.",
+        planets: [
+          {
+            key: "mercury",
+            name: "수성",
+            en: "Mercury",
+            order: "1번째 행성",
+            orbClass: "orb-mercury",
+            quizKey: "mercury",
+            quizHint: "태양계 문제 팝업 열기",
+            desc: "태양과 가장 가깝고 크기가 가장 작은 행성입니다. 대기가 거의 없어 운석 구덩이가 많으며 낮과 밤의 일교차가 약 600℃에 이릅니다.",
+            stats: [
+              { label: "태양 거리", value: "0.39 AU" },
+              { label: "공전 주기", value: "약 88일" },
+              { label: "평균 밀도", value: "5.43 g/cm³" },
+              { label: "핵심 특징", value: "위성 없음 · 극심한 일교차" }
+            ]
+          },
+          {
+            key: "venus",
+            name: "금성",
+            en: "Venus",
+            order: "2번째 행성",
+            orbClass: "orb-venus",
+            quizKey: "venus",
+            quizHint: "금성 문제 팝업 열기",
+            desc: "두꺼운 이산화탄소 대기가 유발하는 극심한 온실 효과로 평균 표면 온도가 약 460℃에 달해 태양계에서 가장 뜨거운 행성입니다.",
+            stats: [
+              { label: "태양 거리", value: "0.72 AU" },
+              { label: "공전 주기", value: "약 225일" },
+              { label: "평균 밀도", value: "5.24 g/cm³" },
+              { label: "핵심 특징", value: "강한 온실 효과 · 역방향 자전" }
+            ]
+          },
+          {
+            key: "earth",
+            name: "지구",
+            en: "Earth",
+            order: "3번째 행성",
+            orbClass: "orb-earth",
+            desc: "액체 상태의 물, 질소·산소 대기, 강력한 지구 자기장이 조화를 이루어 생명체가 번성하는 유일하게 확인된 행성입니다.",
+            stats: [
+              { label: "태양 거리", value: "1.00 AU" },
+              { label: "공전 주기", value: "365.25일" },
+              { label: "평균 밀도", value: "5.51 g/cm³" },
+              { label: "핵심 특징", value: "액체 물 · 위성 1개(달)" }
+            ]
+          },
+          {
+            key: "mars",
+            name: "화성",
+            en: "Mars",
+            order: "4번째 행성",
+            orbClass: "orb-mars",
+            desc: "표면의 산화철 먼지 때문에 붉게 보이며, 태양계 최고 높이 화산인 올림푸스 산과 과거 물이 흐른 협곡 흔적이 남아 있습니다.",
+            stats: [
+              { label: "태양 거리", value: "1.52 AU" },
+              { label: "공전 주기", value: "약 687일" },
+              { label: "평균 밀도", value: "3.93 g/cm³" },
+              { label: "핵심 특징", value: "올림푸스 산 · 위성 2개" }
+            ]
+          }
+        ],
+        summary: {
+          title: "지구형 행성 종합 비교 (1열 요약 보드)",
+          tag: "INNER SOLAR SYSTEM",
+          tagClass: "tag-emerald",
+          desc: "수성부터 화성까지 4개의 내행성은 태양계 안쪽 영역에서 암석과 금속을 중심으로 형성되었습니다.",
+          columns: [
+            {
+              label: "COMPOSITION",
+              title: "암석 지각과 금속 핵",
+              text: "규산염 암석 표면과 철·니켈 중심핵을 가져 평균 밀도가 3.9~5.5 g/cm³로 매우 높습니다."
+            },
+            {
+              label: "SCALE & ORBIT",
+              title: "작은 크기와 짧은 공전",
+              text: "목성형 행성에 비해 반지름과 질량이 작지만, 태양과 가까워 공전 속도가 빠르고 주기가 짧습니다."
+            },
+            {
+              label: "RINGS & MOONS",
+              title: "고리 없음 · 적은 위성",
+              text: "고리가 전혀 없으며 위성 수도 수성·금성 0개, 지구 1개, 화성 2개로 매우 적습니다."
+            }
+          ],
+          note: "화성 바깥(2.2 ~ 3.2 AU)에는 소행성대가 위치하며, 그 너머로 목성형 행성 영역이 펼쳐집니다.",
+          switchTarget: "jovian",
+          switchLabel: "목성형 행성으로 전환 →"
+        }
+      },
+
+      jovian: {
+        badge: "JOVIAN PLANETS",
+        titleHtml: '<span class="highlight">목성형 행성</span> (외행성 4)',
+        subtitle: "소행성대 바깥에서 공전하며 거대한 가스·얼음 대기와 고리, 수많은 위성을 지닌 4개의 행성입니다.",
+        planets: [
+          {
+            key: "jupiter",
+            name: "목성",
+            en: "Jupiter",
+            order: "5번째 행성",
+            orbClass: "orb-jupiter",
+            desc: "태양계에서 가장 크고 무거운 가스 행성입니다. 수백 년 이상 지속된 거대 폭풍 '대적점'과 이오·유로파 등 갈릴레이 4대 위성으로 유명합니다.",
+            stats: [
+              { label: "태양 거리", value: "5.20 AU" },
+              { label: "공전 주기", value: "약 11.9년" },
+              { label: "평균 밀도", value: "1.33 g/cm³" },
+              { label: "핵심 특징", value: "태양계 최대 크기 · 대적점" }
+            ]
+          },
+          {
+            key: "saturn",
+            name: "토성",
+            en: "Saturn",
+            order: "6번째 행성",
+            orbClass: "orb-saturn",
+            desc: "얼음과 암석 조각으로 이루어진 장엄하고 뚜렷한 고리가 특징이며, 평균 밀도가 물보다 낮아 태양계 행성 중 밀도가 가장 작습니다.",
+            stats: [
+              { label: "태양 거리", value: "9.58 AU" },
+              { label: "공전 주기", value: "약 29.5년" },
+              { label: "평균 밀도", value: "0.69 g/cm³" },
+              { label: "핵심 특징", value: "물보다 낮은 밀도 · 거대 고리" }
+            ]
+          },
+          {
+            key: "uranus",
+            name: "천왕성",
+            en: "Uranus",
+            order: "7번째 행성",
+            orbClass: "orb-uranus",
+            desc: "자전축이 약 98° 기울어져 공전 궤도를 옆으로 누워 굴러가듯 자전합니다. 상층 대기의 메테인 성분이 붉은 빛을 흡수해 청록색을 띱니다.",
+            stats: [
+              { label: "태양 거리", value: "19.2 AU" },
+              { label: "공전 주기", value: "약 84년" },
+              { label: "평균 밀도", value: "1.27 g/cm³" },
+              { label: "핵심 특징", value: "98° 누운 자전축 · 얼음 행성" }
+            ]
+          },
+          {
+            key: "neptune",
+            name: "해왕성",
+            en: "Neptune",
+            order: "8번째 행성",
+            orbClass: "orb-neptune",
+            desc: "천왕성 궤도의 중력 섭동 계산을 통해 존재가 먼저 예측된 행성이며, 시속 2,000km에 달하는 태양계 최강의 초음속 바람이 붑니다.",
+            stats: [
+              { label: "태양 거리", value: "30.1 AU" },
+              { label: "공전 주기", value: "약 165년" },
+              { label: "평균 밀도", value: "1.64 g/cm³" },
+              { label: "핵심 특징", value: "초음속 강풍 · 수학적 예측 발견" }
+            ]
+          }
+        ],
+        summary: {
+          title: "목성형 행성 종합 비교 (1열 요약 보드)",
+          tag: "OUTER SOLAR SYSTEM",
+          tagClass: "tag-indigo",
+          desc: "목성부터 해왕성까지 4개의 외행성은 거대한 기체와 얼음 물질이 뭉쳐 형성된 거대 행성군입니다.",
+          columns: [
+            {
+              label: "COMPOSITION",
+              title: "가스 및 얼음 거대 행성",
+              text: "목성·토성은 수소·헬륨 중심의 가스 행성, 천왕성·해왕성은 물·암모니아·메테인 얼음이 풍부한 얼음 거대 행성입니다."
+            },
+            {
+              label: "SCALE & DENSITY",
+              title: "거대한 크기와 낮은 밀도",
+              text: "반지름과 질량이 매우 크지만 기체·얼음 비중이 높아 평균 밀도는 0.69~1.64 g/cm³로 낮습니다."
+            },
+            {
+              label: "RINGS & MOONS",
+              title: "고리 보유 · 다수의 위성",
+              text: "4개 행성 모두 고리를 가지고 있으며, 강한 중력으로 수십 개에서 100개 이상의 위성을 거느립니다."
+            }
+          ],
+          note: "해왕성 바깥(30 ~ 50 AU)에는 명왕성과 단주기 혜성이 분포하는 카이퍼 벨트와 오르트 구름이 이어집니다.",
+          switchTarget: "terrestrial",
+          switchLabel: "← 지구형 행성으로 전환"
+        }
+      }
+    };
+
+    // 3. questions.csv에서 로드한 행성별 문제 데이터
+    const quizMeta = {
+      mercury: {
+        title: "태양계 문제 카드",
+        desc: "수성에서 열린 태양계 핵심 퀴즈를 풀어 보세요",
+        hint: "태양계 문제 팝업 열기"
+      },
+      venus: {
+        title: "금성 문제 카드",
+        desc: "태양계에서 가장 뜨겁고 밝은 금성의 핵심 특징을 풀어 보세요",
+        hint: "금성 문제 팝업 열기"
+      },
+      earth: { title: "지구 문제 카드", desc: "지구의 핵심 과학 특징을 풀어 보세요", hint: "지구 문제 팝업 열기" },
+      mars: { title: "화성 문제 카드", desc: "화성의 핵심 과학 특징을 풀어 보세요", hint: "화성 문제 팝업 열기" },
+      jupiter: { title: "목성 문제 카드", desc: "목성의 핵심 과학 특징을 풀어 보세요", hint: "목성 문제 팝업 열기" },
+      saturn: { title: "토성 문제 카드", desc: "토성의 핵심 과학 특징을 풀어 보세요", hint: "토성 문제 팝업 열기" },
+      uranus: { title: "천왕성 문제 카드", desc: "천왕성의 핵심 과학 특징을 풀어 보세요", hint: "천왕성 문제 팝업 열기" },
+      neptune: { title: "해왕성 문제 카드", desc: "해왕성의 핵심 과학 특징을 풀어 보세요", hint: "해왕성 문제 팝업 열기" }
+    };
+
+    let csvQuizGroups = {};
+    const quizAnswersBySet = {};
+    const slideIndexBySet = {};
+    const wrongReviewIndexBySet = {};
+
+    let activeGroup = window.location.hash === "#jovian" ? "jovian" : "terrestrial";
+    let activeQuizKey = "mercury";
+
+    const groupBadgeEl = document.getElementById("groupBadge");
+    const groupTitleEl = document.getElementById("groupTitle");
+    const groupSubtitleEl = document.getElementById("groupSubtitle");
+    const solarGridEl = document.getElementById("solarGrid");
+    const navSwitchBtns = document.querySelectorAll("[data-group-switch]");
+
+    const modalBackdropEl = document.getElementById("quizModalBackdrop");
+    const quizModalTitleEl = document.getElementById("quizModalTitle");
+    const quizModalDescEl = document.getElementById("quizModalDesc");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const quizSliderTrackEl = document.getElementById("quizSliderTrack");
+    const quizDotsEl = document.getElementById("quizDots");
+    const quizProgressFillEl = document.getElementById("quizProgressFill");
+    const prevSlideBtn = document.getElementById("prevSlideBtn");
+    const nextSlideBtn = document.getElementById("nextSlideBtn");
+    const scorePillEl = document.getElementById("scorePill");
+    const progressTextEl = document.getElementById("progressText");
+    const resetBtn = document.getElementById("resetQuizBtn");
+    const csvFileInput = document.getElementById("csvFileInput");
+
+    function getQuestions(quizKey) {
+      return csvQuizGroups[quizKey] || [];
+    }
+
+    function getCurrentSlideIndex() {
+      return slideIndexBySet[activeQuizKey] || 0;
+    }
+
+    function setCurrentSlideIndex(index) {
+      const total = getQuestions(activeQuizKey).length;
+      const maxIndex = total; // 마지막 슬라이드는 결과 요약 화면
+      slideIndexBySet[activeQuizKey] = Math.max(0, Math.min(index, maxIndex));
+      updateSlidePosition();
+    }
+
+    function openQuizModal(quizKey) {
+      if (getQuestions(quizKey).length === 0) return;
+      activeQuizKey = quizKey;
+      if (!quizAnswersBySet[quizKey]) quizAnswersBySet[quizKey] = {};
+      if (slideIndexBySet[quizKey] === undefined) slideIndexBySet[quizKey] = 0;
+
+      const meta = quizMeta[quizKey] || {
+        title: `${quizKey} 문제 카드`,
+        desc: "questions.csv에서 불러온 문제를 풀어 보세요"
+      };
+      quizModalTitleEl.textContent = meta.title;
+      quizModalDescEl.textContent = meta.desc;
+      renderQuizCards();
+      modalBackdropEl.classList.add("open");
+      document.body.classList.add("modal-open");
+    }
+
+    function closeQuizModal() {
+      modalBackdropEl.classList.remove("open");
+      document.body.classList.remove("modal-open");
+    }
+
+    function renderGroupPage() {
+      const group = planetGroups[activeGroup];
+
+      navSwitchBtns.forEach((btn) => {
+        const isCurrent = btn.dataset.groupSwitch === activeGroup;
+        btn.classList.toggle("active", isCurrent);
+        btn.setAttribute("aria-selected", String(isCurrent));
+      });
+
+      groupBadgeEl.textContent = group.badge;
+      groupTitleEl.innerHTML = group.titleHtml;
+      groupSubtitleEl.textContent = group.subtitle;
+
+      solarGridEl.innerHTML = "";
+
+      // [2열] + [2열] 행성 카드 4개
+      group.planets.forEach((p) => {
+        const quizKey = p.quizKey || p.key;
+        const hasQuiz = getQuestions(quizKey).length > 0;
+        const hintText = p.quizHint || (quizMeta[quizKey] && quizMeta[quizKey].hint) || `${p.name} 문제 팝업 열기`;
+        const card = document.createElement("article");
+        card.className = "solar-panel" + (hasQuiz ? " solar-panel--clickable" : "");
+
+        if (hasQuiz) {
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+          card.setAttribute("aria-label", `${p.name} 클릭하여 ${hintText}`);
+        }
+
+        card.innerHTML = `
+          <div class="planet-card-head">
+            <div class="planet-orb planet-orb--lg ${p.orbClass}"></div>
+            <div class="planet-card-titles">
+              <h2>${p.name}</h2>
+              <span>${p.en}</span>
+            </div>
+            <span class="planet-order-badge">${p.order}</span>
+          </div>
+          <p class="panel-desc">${p.desc}</p>
+          <div class="planet-stat-grid">
+            ${p.stats
+              .map(
+                (st) => `
+              <div class="spec-box">
+                <small>${st.label}</small>
+                <strong>${st.value}</strong>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          ${
+            hasQuiz
+              ? `<div class="planet-click-hint"><span>${hintText}</span><span>클릭 &rarr;</span></div>`
+              : ""
+          }
+        `;
+
+        if (hasQuiz) {
+          const triggerPlanetClick = () => {
+            if (p.key === "mercury" && window.SpaceSFX) {
+              window.SpaceSFX.playMercuryOpen();
+              card.classList.remove("solar-panel--sfx-flash");
+              void card.offsetWidth;
+              card.classList.add("solar-panel--sfx-flash");
+            }
+            openQuizModal(quizKey);
+          };
+
+          card.addEventListener("click", triggerPlanetClick);
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              triggerPlanetClick();
+            }
+          });
+        }
+
+        solarGridEl.appendChild(card);
+      });
+
+      // [/ 1열 풀와이드] 종합 비교 보드
+      const summary = group.summary;
+      const fullCard = document.createElement("article");
+      fullCard.className = "solar-panel solar-panel--full";
+      fullCard.innerHTML = `
+        <div class="panel-head">
+          <h2>${summary.title}</h2>
+          <span class="topic-tag ${summary.tagClass}">${summary.tag}</span>
+        </div>
+        <p class="panel-desc">${summary.desc}</p>
+        <div class="summary-columns">
+          ${summary.columns
+            .map(
+              (col) => `
+            <div class="summary-box">
+              <small>${col.label}</small>
+              <h3>${col.title}</h3>
+              <p>${col.text}</p>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+        <div class="summary-footer">
+          <span class="summary-note">${summary.note}</span>
+          <button type="button" class="switch-cta-btn" data-cta-switch="${summary.switchTarget}">
+            ${summary.switchLabel}
+          </button>
+        </div>
+      `;
+      solarGridEl.appendChild(fullCard);
+
+      const ctaBtn = fullCard.querySelector("[data-cta-switch]");
+      ctaBtn.addEventListener("click", () => {
+        switchGroup(ctaBtn.dataset.ctaSwitch);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    function updateSlidePosition() {
+      const questions = getQuestions(activeQuizKey);
+      const answers = quizAnswersBySet[activeQuizKey] || {};
+      const total = questions.length;
+      const currentIdx = getCurrentSlideIndex();
+      const isResultSlide = currentIdx >= total;
+
+      quizSliderTrackEl.style.transform = `translateX(-${currentIdx * 100}%)`;
+
+      // 상단 진행률 & 점수
+      let correctCount = 0;
+      for (const q of questions) {
+        if (answers[q.id] === q.answer) correctCount++;
+      }
+      scorePillEl.textContent = `${correctCount} / ${total}`;
+
+      if (isResultSlide) {
+        progressTextEl.textContent = `완료! 총 ${total}문제 결과`;
+        quizProgressFillEl.style.width = "100%";
+      } else {
+        progressTextEl.textContent = `문제 ${currentIdx + 1} / ${total}`;
+        quizProgressFillEl.style.width = `${((currentIdx + 1) / total) * 100}%`;
+      }
+
+      // 하단 점 상태 업데이트
+      quizDotsEl.querySelectorAll(".quiz-dot").forEach((dot, i) => {
+        dot.classList.toggle("active", i === currentIdx);
+      });
+
+      // 이전 / 다음 버튼 제어
+      prevSlideBtn.disabled = currentIdx === 0;
+
+      if (isResultSlide) {
+        nextSlideBtn.textContent = "닫기";
+        nextSlideBtn.disabled = false;
+      } else {
+        const currentQuestion = questions[currentIdx];
+        const isCurrentAnswered = currentQuestion && answers[currentQuestion.id] !== undefined;
+        nextSlideBtn.disabled = !isCurrentAnswered;
+        nextSlideBtn.textContent = currentIdx === total - 1 ? "결과 보기 →" : "다음 문제 →";
+      }
+    }
+
+    function renderQuizCards() {
+      const questions = getQuestions(activeQuizKey);
+      if (!quizAnswersBySet[activeQuizKey]) quizAnswersBySet[activeQuizKey] = {};
+      const answers = quizAnswersBySet[activeQuizKey];
+      quizSliderTrackEl.innerHTML = "";
+      quizDotsEl.innerHTML = "";
+
+      let correctCount = 0;
+      for (const q of questions) {
+        if (answers[q.id] === q.answer) correctCount++;
+      }
+
+      // 1) 개별 문제 슬라이드 생성
+      questions.forEach((item, idx) => {
+        const chosen = answers[item.id];
+        const isAnswered = chosen !== undefined;
+        const isCorrect = chosen === item.answer;
+
+        const slide = document.createElement("div");
+        slide.className = "quiz-slide";
+
+        const card = document.createElement("article");
+        card.className = "quiz-card";
+        if (isAnswered) {
+          card.classList.add(isCorrect ? "answered-correct" : "answered-wrong");
+        }
+
+        const top = document.createElement("div");
+        top.className = "quiz-card-top";
+        top.innerHTML = `
+          <span class="quiz-num">Q${idx + 1} · ${item.category}</span>
+          <span class="quiz-level">${item.level}</span>
+        `;
+
+        const question = document.createElement("p");
+        question.className = "quiz-question";
+        question.textContent = item.question;
+
+        const optionsWrap = document.createElement("div");
+        optionsWrap.className = "quiz-options";
+
+        item.options.forEach((optText, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = `${optIdx + 1}. ${optText}`;
+          btn.disabled = isAnswered;
+
+          if (isAnswered) {
+            if (optIdx === item.answer) {
+              btn.classList.add("correct");
+            } else if (optIdx === chosen) {
+              btn.classList.add("wrong");
+            }
+          }
+
+          btn.addEventListener("click", () => {
+            answers[item.id] = optIdx;
+            renderQuizCards();
+          });
+
+          optionsWrap.appendChild(btn);
+        });
+
+        const feedback = document.createElement("div");
+        feedback.className = "quiz-feedback";
+        if (isAnswered) {
+          feedback.classList.add("show", isCorrect ? "ok" : "no");
+          feedback.innerHTML = `<strong>${isCorrect ? "정답입니다!" : "오답입니다."}</strong> ${item.explanation}`;
+        }
+
+        card.appendChild(top);
+        card.appendChild(question);
+        card.appendChild(optionsWrap);
+        card.appendChild(feedback);
+        slide.appendChild(card);
+        quizSliderTrackEl.appendChild(slide);
+
+        // 하단 인디케이터 점
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "quiz-dot";
+        dot.setAttribute("aria-label", `${idx + 1}번 문제로 이동`);
+        if (isAnswered) {
+          dot.classList.add(isCorrect ? "correct" : "wrong");
+        }
+        dot.addEventListener("click", () => setCurrentSlideIndex(idx));
+        quizDotsEl.appendChild(dot);
+      });
+
+      // 2) 마지막 결과 요약 + 오답풀이 슬라이드 생성
+      const wrongItems = questions
+        .map((q, idx) => ({
+          num: idx + 1,
+          item: q,
+          chosen: answers[q.id]
+        }))
+        .filter((entry) => entry.chosen !== undefined && entry.chosen !== entry.item.answer);
+
+      const accuracy = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
+      const resultSlide = document.createElement("div");
+      resultSlide.className = "quiz-slide";
+
+      let reviewSectionHtml = "";
+      if (wrongItems.length === 0) {
+        reviewSectionHtml = `
+          <div class="perfect-review-box">
+            <strong>오답이 없습니다!</strong> 모든 문제를 정확하게 이해하셨습니다.
+          </div>
+        `;
+      } else {
+        const curWrongIdx = Math.min(wrongReviewIndexBySet[activeQuizKey] || 0, wrongItems.length - 1);
+        wrongReviewIndexBySet[activeQuizKey] = curWrongIdx;
+        const w = wrongItems[curWrongIdx];
+        const userChoiceText = w.item.options[w.chosen] || "미선택";
+        const rightChoiceText = w.item.options[w.item.answer] || "";
+
+        reviewSectionHtml = `
+          <div class="wrong-review-box">
+            <div class="wrong-review-head">
+              <span class="wrong-review-title">오답풀이 · Q${w.num} (${w.item.category})</span>
+              <div class="wrong-review-pager">
+                <button type="button" class="wrong-pager-btn" data-wrong-prev ${curWrongIdx === 0 ? "disabled" : ""}>&larr;</button>
+                <span class="wrong-pager-count">${curWrongIdx + 1} / ${wrongItems.length}</span>
+                <button type="button" class="wrong-pager-btn" data-wrong-next ${curWrongIdx === wrongItems.length - 1 ? "disabled" : ""}>&rarr;</button>
+              </div>
+            </div>
+            <p class="wrong-question-text">${w.item.question}</p>
+            <div class="wrong-compare">
+              <div class="choice-pill choice-pill--wrong">
+                <small>내가 선택한 답</small>
+                <span>${w.chosen + 1}. ${userChoiceText}</span>
+              </div>
+              <div class="choice-pill choice-pill--right">
+                <small>정답</small>
+                <span>${w.item.answer + 1}. ${rightChoiceText}</span>
+              </div>
+            </div>
+            <div class="wrong-reason-box">
+              <strong>틀린 이유 · 해설:</strong> ${w.item.explanation}
+            </div>
+          </div>
+        `;
+      }
+
+      resultSlide.innerHTML = `
+        <div class="quiz-result-card">
+          <div class="result-top-bar">
+            <div class="result-top-left">
+              <span class="topic-tag tag-cyan">QUIZ COMPLETE</span>
+              <h3>${wrongItems.length === 0 ? "만점 달성!" : `틀린 문제 ${wrongItems.length}개 오답풀이`}</h3>
+              <p>${
+                wrongItems.length === 0
+                  ? "모든 핵심 개념을 완벽하게 맞혔습니다."
+                  : "내가 고른 답과 정답을 비교하며 틀린 이유를 확인하세요."
+              }</p>
+            </div>
+            <div class="result-score-badge">
+              <div class="quiz-result-score">${correctCount} / ${questions.length}</div>
+              <small>정답률 ${accuracy}%</small>
+            </div>
+          </div>
+          ${reviewSectionHtml}
+          <div class="quiz-result-actions">
+            <button type="button" class="slide-nav-btn slide-nav-btn--primary" data-result-reset>다시 풀기</button>
+            <button type="button" class="slide-nav-btn" data-result-close>팝업 닫기</button>
+          </div>
+        </div>
+      `;
+
+      const wrongPrevBtn = resultSlide.querySelector("[data-wrong-prev]");
+      const wrongNextBtn = resultSlide.querySelector("[data-wrong-next]");
+      if (wrongPrevBtn) {
+        wrongPrevBtn.addEventListener("click", () => {
+          wrongReviewIndexBySet[activeQuizKey] = Math.max(0, (wrongReviewIndexBySet[activeQuizKey] || 0) - 1);
+          renderQuizCards();
+        });
+      }
+      if (wrongNextBtn) {
+        wrongNextBtn.addEventListener("click", () => {
+          wrongReviewIndexBySet[activeQuizKey] = Math.min(
+            wrongItems.length - 1,
+            (wrongReviewIndexBySet[activeQuizKey] || 0) + 1
+          );
+          renderQuizCards();
+        });
+      }
+
+      resultSlide.querySelector("[data-result-reset]").addEventListener("click", () => {
+        quizAnswersBySet[activeQuizKey] = {};
+        slideIndexBySet[activeQuizKey] = 0;
+        wrongReviewIndexBySet[activeQuizKey] = 0;
+        renderQuizCards();
+      });
+      resultSlide.querySelector("[data-result-close]").addEventListener("click", closeQuizModal);
+      quizSliderTrackEl.appendChild(resultSlide);
+
+      updateSlidePosition();
+    }
+
+    function switchGroup(groupKey) {
+      if (!planetGroups[groupKey]) return;
+      activeGroup = groupKey;
+      history.replaceState(null, "", `#${groupKey}`);
+      renderGroupPage();
+    }
+
+    navSwitchBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchGroup(btn.dataset.groupSwitch);
+      });
+    });
+
+    prevSlideBtn.addEventListener("click", () => {
+      setCurrentSlideIndex(getCurrentSlideIndex() - 1);
+    });
+
+    nextSlideBtn.addEventListener("click", () => {
+      const total = getQuestions(activeQuizKey).length;
+      if (getCurrentSlideIndex() >= total) {
+        closeQuizModal();
+      } else {
+        setCurrentSlideIndex(getCurrentSlideIndex() + 1);
+      }
+    });
+
+    closeModalBtn.addEventListener("click", closeQuizModal);
+
+    modalBackdropEl.addEventListener("click", (e) => {
+      if (e.target === modalBackdropEl) closeQuizModal();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!modalBackdropEl.classList.contains("open")) return;
+      if (e.key === "Escape") {
+        closeQuizModal();
+      } else if (e.key === "ArrowLeft" && !prevSlideBtn.disabled) {
+        setCurrentSlideIndex(getCurrentSlideIndex() - 1);
+      } else if (e.key === "ArrowRight" && !nextSlideBtn.disabled) {
+        const total = getQuestions(activeQuizKey).length;
+        if (getCurrentSlideIndex() < total) {
+          setCurrentSlideIndex(getCurrentSlideIndex() + 1);
+        }
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      if (window.location.hash === "#jovian") {
+        activeGroup = "jovian";
+        renderGroupPage();
+      } else if (window.location.hash === "#terrestrial") {
+        activeGroup = "terrestrial";
+        renderGroupPage();
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      quizAnswersBySet[activeQuizKey] = {};
+      slideIndexBySet[activeQuizKey] = 0;
+      wrongReviewIndexBySet[activeQuizKey] = 0;
+      renderQuizCards();
+    });
+
+    csvFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      csvQuizGroups = await QuizCSVLoader.readQuizFile(file);
+      for (const key of Object.keys(quizAnswersBySet)) {
+        delete quizAnswersBySet[key];
+      }
+      for (const key of Object.keys(slideIndexBySet)) {
+        delete slideIndexBySet[key];
+      }
+      for (const key of Object.keys(wrongReviewIndexBySet)) {
+        delete wrongReviewIndexBySet[key];
+      }
+      renderGroupPage();
+      renderQuizCards();
+      csvFileInput.value = "";
+    });
+
+    QuizCSVLoader.loadQuizzes("questions.csv").then(({ data }) => {
+      csvQuizGroups = data;
+      renderGroupPage();
+    });
+  </script>
+</body>
+</html>

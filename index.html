@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COSMOS LAB — 우주과학 탐구</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+  <div class="nebula-glow"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-orbit"></div>
+        <div class="brand-text">
+          <strong>COSMOS LAB</strong>
+          <span>우주과학 탐구 아카이브</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html" class="active">홈</a>
+        <a href="solar-system.html">태양계</a>
+        <a href="solar-3d.html">태양계 3D</a>
+        <a href="#stars-galaxies">별과 은하</a>
+        <a href="#black-hole">블랙홀</a>
+        <a href="#exploration">우주 탐사</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- 좌측: 우주과학 메인 콘텐츠 -->
+    <main class="main-content">
+      <section class="hero">
+        <div class="hero-badge">DEEP SPACE SCIENCE</div>
+        <h1>어둠 너머의 <span class="highlight">우주과학</span>을 탐구하다</h1>
+        <p>
+          행성의 궤도 역학부터 항성의 탄생과 죽음, 시공간을 휘게 하는 블랙홀과 심우주 탐사선까지.
+          우주를 움직이는 물리 법칙을 핵심 개념으로 살펴보고, 오른쪽 문제 카드블록으로 지식을 바로 점검해 보세요.
+        </p>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">우주의 나이</div>
+            <div class="metric-value">약 138억 년</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">진공에서의 빛의 속도</div>
+            <div class="metric-value">299,792 km/s</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">관측 가능한 은하</div>
+            <div class="metric-value">약 2조 개 이상</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-header">
+          <h2>핵심 우주과학 분야</h2>
+          <span>4대 천체물리 · 우주공학 테마</span>
+        </div>
+
+        <div class="topic-grid">
+          <article id="solar-system" class="topic-card">
+            <span class="topic-tag tag-cyan">SOLAR SYSTEM</span>
+            <h3>태양계와 행성 역학</h3>
+            <p>
+              태양의 강력한 중력을 중심으로 8개의 행성, 위성, 소행성대가 정교한 타원 궤도를 그리며 공전합니다.
+              케플러의 법칙과 만유인력은 행성의 움직임을 예측하는 토대가 됩니다.
+            </p>
+            <ul class="fact-list">
+              <li>지구형 행성: 수성 · 금성 · 지구 · 화성</li>
+              <li>목성형 행성: 목성 · 토성 · 천왕성 · 해왕성</li>
+              <li>지구와 태양 사이 평균 거리: 1 AU (약 1억 5천만 km)</li>
+            </ul>
+            <a href="solar-system.html" class="card-link">태양계 전용 페이지 보기 &rarr;</a>
+          </article>
+
+          <article id="stars-galaxies" class="topic-card">
+            <span class="topic-tag tag-indigo">STARS &amp; GALAXIES</span>
+            <h3>항성의 진화와 은하</h3>
+            <p>
+              성운의 가스와 먼지가 중력으로 수축해 핵융합을 시작하면 별이 태어납니다.
+              질량에 따라 별은 백색왜성, 중성자별, 또는 거대한 초신성 폭발로 일생을 마칩니다.
+            </p>
+            <ul class="fact-list">
+              <li>주계열성 단계에서 수소가 헬륨으로 핵융합</li>
+              <li>우리은하에는 약 1,000억~4,000억 개의 별 존재</li>
+              <li>초신성 폭발이 철보다 무거운 원소를 우주에 공급</li>
+            </ul>
+          </article>
+
+          <article id="black-hole" class="topic-card">
+            <span class="topic-tag tag-purple">COSMOLOGY</span>
+            <h3>블랙홀과 상대성이론</h3>
+            <p>
+              질량이 극도로 집중되어 빛조차 탈출할 수 없는 시공간 영역을 블랙홀이라 합니다.
+              사건의 지평선 근처에서는 강한 중력으로 인해 시간이 외부보다 훨씬 느리게 흐릅니다.
+            </p>
+            <ul class="fact-list">
+              <li>사건의 지평선(Event Horizon): 탈출 속도가 광속과 같은 경계</li>
+              <li>2019년 EHT 망원경으로 M87 초대질량 블랙홀 최초 촬영</li>
+              <li>두 블랙홀의 충돌은 시공간의 물결인 중력파를 방출</li>
+            </ul>
+          </article>
+
+          <article id="exploration" class="topic-card">
+            <span class="topic-tag tag-emerald">SPACE EXPLORATION</span>
+            <h3>심우주 탐사와 망원경</h3>
+            <p>
+              지구 대기의 방해를 벗어나 우주를 관측하는 우주망원경과 행성 간 탐사선은
+              초기 우주의 빛과 외계 행성의 대기 성분을 직접 분석하고 있습니다.
+            </p>
+            <ul class="fact-list">
+              <li>제임스 웹(JWST): 적외선으로 초기 은하와 외계 행성 관측</li>
+              <li>보이저 1호: 인류 최초로 성간 우주에 진입한 탐사선</li>
+              <li>라그랑주 점(L2): 중력이 균형을 이루는 우주망원경 명당</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="deep-dive">
+        <div class="section-header">
+          <h2>현대 우주과학 주요 이정표</h2>
+          <span>관측 기술이 열어젖힌 우주의 비밀</span>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-year">1977</div>
+            <h4>보이저 1·2호 발사</h4>
+            <p>목성·토성·천왕성·해왕성을 근접 탐사한 뒤 현재 태양권을 넘어 성간 공간을 비행 중입니다.</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2015</div>
+            <h4>중력파 최초 직접 검출</h4>
+            <p>LIGO 관측소가 13억 광년 떨어진 두 블랙홀의 병합에서 발생한 시공간의 미세한 진동을 포착했습니다.</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2021~현재</div>
+            <h4>제임스 웹 우주망원경</h4>
+            <p>태양-지구 L2 지점에서 빅뱅 직후 수억 년 된 초기 은하들의 선명한 적외선 영상을 전송하고 있습니다.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 우측: 문제 카드블록 사이드바 -->
+    <aside class="quiz-sidebar" aria-label="우주과학 문제 카드블록">
+      <div class="sidebar-head">
+        <div class="sidebar-title">
+          <h2>우주과학 문제 카드</h2>
+          <p>카드를 눌러 바로 정답을 확인하세요</p>
+        </div>
+        <div class="score-pill" id="scorePill">0 / 5</div>
+      </div>
+
+      <div class="quiz-controls">
+        <span class="quiz-progress-text" id="progressText">푼 문제: 0 / 0</span>
+        <div class="quiz-control-actions">
+          <label class="csv-upload-label" title="수정한 questions.csv 파일을 바로 불러옵니다">
+            CSV 불러오기
+            <input type="file" accept=".csv" class="csv-file-input" id="csvFileInput" />
+          </label>
+          <button type="button" class="reset-btn" id="resetQuizBtn">다시 풀기</button>
+        </div>
+      </div>
+
+      <div class="quiz-list" id="quizList">
+        <!-- JS로 questions.csv 기반 문제 카드블록 렌더링 -->
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    &copy; 2026 COSMOS LAB · 우주과학 탐구 홈페이지
+  </footer>
+
+  <script src="quiz-loader.js"></script>
+  <script>
+    // 1. 배경 별빛 캔버스 애니메이션
+    (function initStarfield() {
+      const canvas = document.getElementById("starfield");
+      const ctx = canvas.getContext("2d");
+      let stars = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(180, Math.floor((canvas.width * canvas.height) / 9000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.4 + 0.3,
+          alpha: Math.random() * 0.75 + 0.15,
+          speed: (Math.random() * 0.012 + 0.003) * (Math.random() < 0.5 ? 1 : -1)
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const s of stars) {
+          s.alpha += s.speed;
+          if (s.alpha <= 0.12 || s.alpha >= 0.95) s.speed *= -1;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      draw();
+    })();
+
+    // 2. questions.csv에서 우측 사이드바 문제 로드 및 인터랙션
+    let quizData = [];
+    const state = { answers: {} };
+
+    const quizListEl = document.getElementById("quizList");
+    const scorePillEl = document.getElementById("scorePill");
+    const progressTextEl = document.getElementById("progressText");
+    const resetBtn = document.getElementById("resetQuizBtn");
+    const csvFileInput = document.getElementById("csvFileInput");
+
+    function updateSummary() {
+      const answeredCount = Object.keys(state.answers).length;
+      let correctCount = 0;
+      for (const q of quizData) {
+        if (state.answers[q.id] === q.answer) correctCount++;
+      }
+      scorePillEl.textContent = `${correctCount} / ${quizData.length}`;
+      progressTextEl.textContent = `푼 문제: ${answeredCount} / ${quizData.length}`;
+    }
+
+    function renderQuizCards() {
+      quizListEl.innerHTML = "";
+
+      quizData.forEach((item, idx) => {
+        const chosen = state.answers[item.id];
+        const isAnswered = chosen !== undefined;
+        const isCorrect = chosen === item.answer;
+
+        const card = document.createElement("article");
+        card.className = "quiz-card";
+        if (isAnswered) {
+          card.classList.add(isCorrect ? "answered-correct" : "answered-wrong");
+        }
+
+        const top = document.createElement("div");
+        top.className = "quiz-card-top";
+        top.innerHTML = `
+          <span class="quiz-num">Q${idx + 1} · ${item.category}</span>
+          <span class="quiz-level">${item.level}</span>
+        `;
+
+        const question = document.createElement("p");
+        question.className = "quiz-question";
+        question.textContent = item.question;
+
+        const optionsWrap = document.createElement("div");
+        optionsWrap.className = "quiz-options";
+
+        item.options.forEach((optText, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = `${optIdx + 1}. ${optText}`;
+          btn.disabled = isAnswered;
+
+          if (isAnswered) {
+            if (optIdx === item.answer) {
+              btn.classList.add("correct");
+            } else if (optIdx === chosen) {
+              btn.classList.add("wrong");
+            }
+          }
+
+          btn.addEventListener("click", () => {
+            state.answers[item.id] = optIdx;
+            renderQuizCards();
+            updateSummary();
+          });
+
+          optionsWrap.appendChild(btn);
+        });
+
+        const feedback = document.createElement("div");
+        feedback.className = "quiz-feedback";
+        if (isAnswered) {
+          feedback.classList.add("show", isCorrect ? "ok" : "no");
+          feedback.innerHTML = `<strong>${isCorrect ? "정답입니다!" : "오답입니다."}</strong> ${item.explanation}`;
+        }
+
+        card.appendChild(top);
+        card.appendChild(question);
+        card.appendChild(optionsWrap);
+        card.appendChild(feedback);
+        quizListEl.appendChild(card);
+      });
+
+      updateSummary();
+    }
+
+    resetBtn.addEventListener("click", () => {
+      state.answers = {};
+      renderQuizCards();
+    });
+
+    csvFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const parsed = await QuizCSVLoader.readQuizFile(file);
+      quizData = parsed.home || [];
+      state.answers = {};
+      renderQuizCards();
+      csvFileInput.value = "";
+    });
+
+    QuizCSVLoader.loadQuizzes("questions.csv").then(({ data }) => {
+      quizData = data.home || [];
+      renderQuizCards();
+    });
+  </script>
+</body>
+</html>
